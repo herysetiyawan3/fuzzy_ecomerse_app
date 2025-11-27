@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluasi Kepuasan{% endblock %}
+
+{% block content %}
+    <div class="form-container modern-form-card">
+        <div id="progress-indicator" class="progress-indicator"></div>
+        <form id="fuzzy-form" action="{{ url_for('calculate_satisfaction') }}" method="post" autocomplete="off">
+            <div id="question-step"></div>
+            <div id="step-buttons" style="margin-top:18px;display:flex;gap:10px;">
+                <button id="back-btn" type="button" class="step-btn" style="display:none;">Kembali</button>
+                <button id="next-btn" type="button" class="step-btn">Pilih</button>
+                <button id="submit-btn" type="submit" class="step-btn" style="display:none;">Hitung Kepuasan</button>
+            </div>
+        </form>
+        <div id="result-area">
+        {% if satisfaction_score is defined %}
+            <div class="results-container">
+                <h3><span aria-label="Hasil" style="font-size:1.1em;vertical-align:-2px;">✨</span> Hasil Kepuasan Pelanggan:</h3>
+                <p><strong>Skor Numerik Kepuasan:</strong> {{ "%.2f"|format(satisfaction_score) }}</p>
+                <p><strong>Tingkat Kepuasan:</strong>
+                    {% if satisfaction_level == 'Puas' %}
+                        <span class="satisfaction-level-puas">😊 {{ satisfaction_level }}</span>
+                    {% elif satisfaction_level == 'Cukup Puas' %}
+                        <span class="satisfaction-level-cukup-puas">😐 {{ satisfaction_level }}</span>
+                    {% else %}
+                        <span class="satisfaction-level-tidak-puas">😞 {{ satisfaction_level }}</span>
+                    {% endif %}
+                </p>
+                <button onclick="window.location.href='/'" class="step-btn">Hitung Lagi</button>
+            </div>
+        {% endif %}
+        {% if error_message %}
+            <div class="error-message">
+                <p>{{ error_message }}</p>
+            </div>
+        {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block head_extra %}
+<style>
+.modern-form-card {
+  max-width: 520px;
+  margin: 32px auto 0 auto;
+  padding: 48px 36px 36px 36px;
+  border-radius: 28px;
+  box-shadow: 0 12px 48px rgba(106,17,203,0.13);
+  background: #fff;
+  position: relative;
+  animation: fadeInCard 0.8s cubic-bezier(.4,2,.6,1) 0s 1;
+}
+.progress-indicator {
+  text-align: center;
+  font-size: 1.08em;
+  font-weight: 600;
+  color: #6a11cb;
+  margin-bottom: 18px;
+  letter-spacing: 0.01em;
+  background: #f3f0ff;
+  border-radius: 12px;
+  padding: 8px 0 7px 0;
+  box-shadow: 0 2px 8px rgba(106,17,203,0.06);
+  min-height: 32px;
+}
+.form-question-anim {
+  animation: fadeInStep 0.5s cubic-bezier(.4,2,.6,1) 0s 1;
+}
+@keyframes fadeInStep {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 600px) {
+  .modern-form-card {
+    padding: 18px 6px 18px 6px;
+    max-width: 99vw;
+  }
+}
+</style>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+const questions = [
+  {
+    name: 'waktu_pengiriman',
+    label: 'Berapa hari waktu pengiriman pesanan Anda?',
+    min: 1, max: 10, step: 1,
+    hint: '1 = sangat cepat, 10 = sangat lama',
+    icon: '⏱️'
+  },
+  {
+    name: 'kualitas_produk',
+    label: 'Beri nilai kualitas produk yang Anda terima (bintang):',
+    min: 1, max: 5, step: 1,
+    hint: '1 = sangat buruk, 5 = sangat bagus',
+    icon: '⭐'
+  },
+  {
+    name: 'respon_cs',
+    label: 'Berapa menit respon customer service?',
+    min: 0, max: 100, step: 10,
+    hint: '0 = sangat cepat, 100 = sangat lama',
+    icon: '💬'
+  },
+  {
+    name: 'harga_produk',
+    label: 'Beri nilai harga produk menurut Anda:',
+    min: 1, max: 10, step: 1,
+    hint: '1 = sangat mahal, 10 = sangat murah',
+    icon: '💸'
+  },
+  {
+    name: 'kejelasan_deskripsi',
+    label: 'Beri nilai kejelasan deskripsi produk:',
+    min: 1, max: 10, step: 1,
+    hint: '1 = sangat tidak jelas, 10 = sangat jelas',
+    icon: '📝'
+  },
+  {
+    name: 'kesesuaian_produk',
+    label: 'Seberapa sesuai produk dengan deskripsi?',
+    min: 1, max: 10, step: 1,
+    hint: '1 = sangat tidak sesuai, 10 = sangat sesuai',
+    icon: '📦'
+  }
+];
+
+let currentStep = 0;
+const answers = {};
+
+function renderStep(step) {
+  const q = questions[step];
+  const container = document.getElementById('question-step');
+  container.innerHTML = '';
+  if (!q) return;
+  const selected = answers[q.name];
+  const div = document.createElement('div');
+  div.className = 'form-group form-question-anim';
+  div.innerHTML = `<label style=\"margin-bottom:10px;display:block;font-weight:600;font-size:1.13em;\">${q.icon ? `<span style='font-size:1.2em;vertical-align:-2px;margin-right:7px;'>${q.icon}</span>` : ''}${q.label}</label>`;
+  if (q.hint) {
+    const hint = document.createElement('span');
+    hint.className = 'form-hint';
+    hint.innerText = q.hint;
+    div.appendChild(hint);
+  }
+  const row = document.createElement('div');
+  row.className = 'btn-choice-row';
+  for (let n = q.min; n <= q.max; n += q.step) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-choice' + (selected == n ? ' selected' : '');
+    btn.textContent = n;
+    btn.setAttribute('data-value', n);
+    btn.setAttribute('data-name', q.name);
+    if (selected == n) btn.setAttribute('aria-pressed', 'true');
+    btn.onclick = function(e) {
+      e.preventDefault();
+      selectAnswer(q.name, n);
+    };
+    row.appendChild(btn);
+  }
+  div.appendChild(row);
+  container.appendChild(div);
+  // Hidden input untuk submit
+  let hidden = document.querySelector(`input[type=hidden][name='${q.name}']`);
+  if (!hidden) {
+    hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.name = q.name;
+    document.getElementById('fuzzy-form').appendChild(hidden);
+  }
+  hidden.value = selected !== undefined ? selected : '';
+  // Atur tombol
+  document.getElementById('back-btn').style.display = step > 0 ? '' : 'none';
+  document.getElementById('next-btn').style.display = (selected !== undefined && step < questions.length - 1) ? '' : (step < questions.length - 1 ? '' : 'none');
+  document.getElementById('next-btn').disabled = (selected === undefined);
+  document.getElementById('submit-btn').style.display = (step === questions.length - 1 && selected !== undefined) ? '' : 'none';
+  // Progress indicator
+  document.getElementById('progress-indicator').innerHTML = `<span>Pertanyaan <b>${step+1}</b> dari <b>${questions.length}</b></span>`;
+}
+
+function selectAnswer(name, value) {
+  answers[name] = value;
+  // Update hidden input
+  let hidden = document.querySelector(`input[type=hidden][name='${name}']`);
+  if (!hidden) {
+    hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.name = name;
+    document.getElementById('fuzzy-form').appendChild(hidden);
+  }
+  hidden.value = value;
+  renderStep(currentStep);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  renderStep(currentStep);
+  document.getElementById('next-btn').classList.add('step-btn');
+  document.getElementById('back-btn').classList.add('step-btn');
+  document.getElementById('submit-btn').classList.add('step-btn');
+  document.getElementById('next-btn').onclick = function(e) {
+    e.preventDefault();
+    if (answers[questions[currentStep].name] !== undefined && currentStep < questions.length - 1) {
+      currentStep++;
+      renderStep(currentStep);
+    }
+  };
+  document.getElementById('back-btn').onclick = function(e) {
+    e.preventDefault();
+    if (currentStep > 0) {
+      currentStep--;
+      renderStep(currentStep);
+    }
+  };
+});
+</script>
+{% endblock %}

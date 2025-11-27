@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Hasil Kepuasan Pelanggan{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width:520px;">
+    <h2>Hasil Kepuasan Pelanggan</h2>
+    <ul class="hasil-list">
+        {% for pertanyaan, jawaban in jawaban.items() %}
+        <li><span class="pertanyaan">{{ pertanyaan }}</span><span class="jawaban">{{ jawaban }}</span></li>
+        {% endfor %}
+    </ul>
+    <div class="results-container" style="margin-top:28px;">
+        <h3>Hasil Akhir:</h3>
+        <p><strong>Skor Numerik Kepuasan:</strong> {{ "%.2f"|format(satisfaction_score) }}</p>
+        <p><strong>Tingkat Kepuasan:</strong>
+            {% if satisfaction_level == 'Puas' %}
+                <span class="satisfaction-level-puas">😊 {{ satisfaction_level }}</span>
+            {% elif satisfaction_level == 'Cukup Puas' %}
+                <span class="satisfaction-level-cukup-puas">😐 {{ satisfaction_level }}</span>
+            {% else %}
+                <span class="satisfaction-level-tidak-puas">😞 {{ satisfaction_level }}</span>
+            {% endif %}
+        </p>
+    </div>
+    <button onclick="window.location.href='/'" class="step-btn" style="margin-top:24px;">Hitung Lagi</button>
+</div>
+{% endblock %}
+
+{% block head_extra %}
+<style>
+.hasil-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px 0;
+}
+.hasil-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #e9ecef;
+  font-size: 1.13em;
+}
+.pertanyaan {
+  color: #23272f;
+  font-weight: 500;
+  max-width: 70%;
+}
+.jawaban {
+  color: #007bff;
+  font-weight: 700;
+  font-size: 1.18em;
+  min-width: 40px;
+  text-align: right;
+}
+</style>
+{% endblock %} 

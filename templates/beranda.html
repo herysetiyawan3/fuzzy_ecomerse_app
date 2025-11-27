@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Beranda{% endblock %}
+
+{% block content %}
+<div class="beranda-container">
+    <div class="beranda-card">
+        <div class="beranda-hero">
+            <span class="beranda-icon" aria-label="E-commerce">🛒</span>
+            <svg class="beranda-svg" width="120" height="80" viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="60" cy="70" rx="48" ry="8" fill="#f3f0ff"/>
+                <rect x="30" y="30" width="60" height="30" rx="10" fill="#e0e7ff"/>
+                <rect x="40" y="38" width="40" height="14" rx="5" fill="#fff"/>
+                <circle cx="45" cy="65" r="6" fill="#6a11cb"/>
+                <circle cx="75" cy="65" r="6" fill="#2575fc"/>
+            </svg>
+        </div>
+        <h1>Selamat Datang di <span class="brand-gradient">Fuzzy E-commerce</span></h1>
+        <h2 class="beranda-subtitle">Evaluasi Kepuasan Pelanggan Anda dengan Mudah</h2>
+        <p class="beranda-desc">Aplikasi ini membantu Anda menilai tingkat kepuasan terhadap layanan dan produk e-commerce secara interaktif, cepat, dan akurat menggunakan logika fuzzy modern.</p>
+        <a href="{{ url_for('index') }}" class="beranda-btn">🚀 Mulai Evaluasi</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block head_extra %}
+<style>
+.beranda-container {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(120deg, #f8fafc 0%, #e9ecef 100%);
+  animation: fadeIn 1.1s cubic-bezier(.4,2,.6,1);
+}
+.beranda-card {
+  background: #fff;
+  border-radius: 32px;
+  box-shadow: 0 12px 48px rgba(106,17,203,0.13);
+  padding: 56px 38px 48px 38px;
+  max-width: 520px;
+  text-align: center;
+  animation: fadeInCard 0.8s cubic-bezier(.4,2,.6,1) 0s 1;
+  position: relative;
+  overflow: hidden;
+}
+.beranda-hero {
+  position: relative;
+  margin-bottom: 12px;
+}
+.beranda-icon {
+  font-size: 2.7rem;
+  display: inline-block;
+  background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+  border-radius: 50%;
+  color: #fff;
+  width: 56px;
+  height: 56px;
+  line-height: 56px;
+  margin-bottom: 0;
+  box-shadow: 0 2px 12px rgba(106,17,203,0.10);
+  position: absolute;
+  left: 50%;
+  top: -28px;
+  transform: translateX(-50%);
+  z-index: 2;
+  border: 4px solid #fff;
+}
+.beranda-svg {
+  margin-top: 18px;
+  margin-bottom: 8px;
+  width: 120px;
+  height: 80px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  z-index: 1;
+}
+.beranda-card h1 {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #23272f;
+  margin-bottom: 8px;
+  margin-top: 12px;
+}
+.beranda-subtitle {
+  font-size: 1.13em;
+  color: #6a11cb;
+  font-weight: 600;
+  margin-bottom: 18px;
+  margin-top: 0;
+  letter-spacing: 0.01em;
+}
+.beranda-desc {
+  color: #495057;
+  font-size: 1.08em;
+  margin-bottom: 32px;
+}
+.beranda-btn {
+  display: inline-block;
+  background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+  color: #fff;
+  padding: 18px 44px;
+  border-radius: 18px;
+  font-size: 1.18em;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 12px rgba(106,17,203,0.09);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+  letter-spacing: 0.01em;
+  margin-top: 8px;
+  margin-bottom: 0;
+  animation: fadeInStep 1.2s cubic-bezier(.4,2,.6,1);
+}
+.beranda-btn:hover {
+  background: linear-gradient(90deg, #2575fc 0%, #6a11cb 100%);
+  box-shadow: 0 6px 24px rgba(106,17,203,0.13);
+  transform: scale(1.04);
+}
+@media (max-width: 600px) {
+  .beranda-card {
+    padding: 22px 6px 22px 6px;
+    max-width: 99vw;
+  }
+  .beranda-btn {
+    padding: 14px 0;
+    width: 100%;
+    font-size: 1.05em;
+  }
+  .beranda-svg {
+    width: 90px;
+    height: 60px;
+  }
+  .beranda-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.5rem;
+    top: -20px;
+    line-height: 40px;
+  }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fadeInStep {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+</style>
+{% endblock %} 
